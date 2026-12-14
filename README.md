@@ -12,6 +12,8 @@ npm test        # Node 22+, no dependencies
 npm run dev     # serves ./site on http://localhost:8090
 ```
 
+Live: https://main.d2h7fkda6mdx29.amplifyapp.com
+
 Hosting: AWS Amplify Hosting (`amplify.yml` serves `site/`). The HL7 parser and identifier screener in `site/lib/` come from the author's earlier project Wardline. All sample data is invented. This is general information, not medical advice.
 
 MIT licensed.

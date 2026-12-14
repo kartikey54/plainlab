@@ -2,7 +2,7 @@
 
 Category: #social-good
 
-Live app: <ADD AMPLIFY URL>  |  Code: https://github.com/kartikey54/plainlab  |  Demo video: <ADD VIDEO URL>
+Live app: https://main.d2h7fkda6mdx29.amplifyapp.com  |  Code: https://github.com/kartikey54/plainlab  |  Demo video: <ADD VIDEO URL>
 
 ## The problem
 
