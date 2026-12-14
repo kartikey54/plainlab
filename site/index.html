@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plainlab: lab results in plain words</title>
+<meta name="description" content="Paste a lab result message and read it in plain words. Nothing leaves your device.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="mark">Plainlab</p>
+    <p class="tag">Lab results in plain words. Nothing leaves this page.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="intro">
+    <h1>A lab result should be readable by the person it belongs to.</h1>
+    <p>Clinics and community health workers often get results as raw HL7 messages. Paste one below. Plainlab shows each test with its range, says in one line what it measures, and makes a handout with no names or numbers that identify anyone.</p>
+  </section>
+
+  <section class="grid">
+    <div class="panel">
+      <label for="msg">HL7 v2 lab result (ORU)</label>
+      <textarea id="msg" rows="14" spellcheck="false" placeholder="MSH|^~\&|..."></textarea>
+      <div class="row">
+        <button id="go" class="primary">Read it in plain words</button>
+        <button id="sample">Load a made-up example</button>
+        <button id="clear">Clear</button>
+      </div>
+      <p class="fine" id="status" role="status"></p>
+    </div>
+    <div class="panel privacy">
+      <h2>What stays on your device</h2>
+      <p>This page has no server behind it. Your message is read in your browser and is gone when you close the tab. Open your browser's network tab and check.</p>
+      <p id="phi" class="fine"></p>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <h2>Your results</h2>
+    <div id="cards" class="cards"></div>
+    <div class="row noprint">
+      <button id="copy">Copy handout</button>
+      <button id="print">Print handout</button>
+    </div>
+    <h3 class="noprint">Copy with identifiers removed</h3>
+    <pre id="deid" class="noprint"></pre>
+    <p class="fine">General information, not medical advice. Please talk to your clinician about your results.</p>
+  </section>
+</main>
+<footer class="wrap fine">
+  <p>MIT licensed. Built for the AWS Amplify Your Ideas competition. Examples are invented.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

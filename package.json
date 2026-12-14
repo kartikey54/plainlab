@@ -1,0 +1,13 @@
+{
+  "name": "plainlab",
+  "version": "0.1.0",
+  "description": "Lab results in plain words. Browser-only, nothing leaves the device.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "dev": "npx --yes serve site -l 8090"
+  }
+}
