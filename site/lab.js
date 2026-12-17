@@ -72,3 +72,26 @@ export function handout(cards) {
   lines.push("", "This is general information, not medical advice. Please talk to your clinician about your results.");
   return lines.join("\n");
 }
+
+/**
+ * Estimate the school grade needed to read a text (Flesch-Kincaid grade level).
+ * Health literacy guidance asks for patient material at about grade 6 to 8.
+ *
+ * :param text: Plain text.
+ * :return: Grade level rounded to one decimal, or 0 for empty text.
+ */
+export function readingGrade(text) {
+  const words = String(text || "").match(/[A-Za-z]+(?:'[a-z]+)?/g) || [];
+  if (!words.length) return 0;
+  const sentences = Math.max(1, (String(text).match(/[.!?](\s|$)/g) || []).length);
+  const syllables = words.reduce((n, w) => n + syllablesOf(w), 0);
+  const g = 0.39 * (words.length / sentences) + 11.8 * (syllables / words.length) - 15.59;
+  return Math.max(0, Math.round(g * 10) / 10);
+}
+
+function syllablesOf(word) {
+  const w = word.toLowerCase().replace(/'[a-z]+$/, "");
+  if (w.length <= 3) return 1;
+  const groups = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "").match(/[aeiouy]{1,2}/g);
+  return Math.max(1, groups ? groups.length : 1);
+}

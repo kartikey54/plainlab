@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Desk } from "../site/lib/desk.js";
-import { labCards, statusOf, handout } from "../site/lab.js";
+import { labCards, statusOf, handout, readingGrade } from "../site/lab.js";
 
 test("statusOf uses flag, then range", () => {
   assert.equal(statusOf("10", "3.9-5.5", ""), "high");
@@ -37,4 +37,12 @@ test("handout and redacted copy carry no identifiers", () => {
 
 test("non-lab text is refused politely", () => {
   assert.equal(labCards("hello").ok, false);
+});
+
+test("handout reads at or below grade 8", () => {
+  const d = new Desk();
+  d.loadSample("bw-oru-faulty");
+  const g = readingGrade(handout(labCards(d.text).cards));
+  assert.ok(g > 0 && g <= 8, `handout grade ${g}`);
+  assert.equal(readingGrade(""), 0);
 });

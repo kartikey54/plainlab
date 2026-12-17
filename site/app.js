@@ -1,5 +1,5 @@
 import { Desk } from "./lib/desk.js";
-import { labCards, handout } from "./lab.js";
+import { labCards, handout, readingGrade } from "./lab.js";
 
 const $ = (id) => document.getElementById(id);
 const desk = new Desk();
@@ -39,6 +39,8 @@ function render() {
     box.append(el);
   }
   lastHandout = handout(r.cards);
+  const known = r.cards.filter((c) => c.known).length;
+  $("grade").textContent = `Plain-language notes for ${known} of ${r.cards.length} tests. Handout reading level: about grade ${Math.round(readingGrade(lastHandout))} (health handouts should aim for grade 6 to 8).`;
   $("deid").textContent = a.shielded.text.replace(/\r/g, "\n");
 }
 
