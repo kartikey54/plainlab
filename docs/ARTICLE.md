@@ -26,7 +26,7 @@ Plainlab turns that message into plain words in one click:
 
 It never diagnoses. Every note points back to a clinician, and if a test is not in the glossary the card says so instead of guessing.
 
-The measurable part: the sample result goes from a raw message nobody outside a lab can read to a handout at about a grade 5 reading level (Flesch-Kincaid), inside the grade 6 to 8 target that health literacy guidance sets for patient material. The app shows that grade every time, and a test fails the build if the handout ever goes above grade 8. In the demo the app found and removed every identifying detail and made zero network requests.
+The measurable part: the sample result goes from a raw message nobody outside a lab can read to a handout at about a grade 5 reading level (Flesch-Kincaid), below the grade 6 to 8 ceiling that health literacy guidance sets for patient material. The app shows that grade every time, and a test fails the build if the handout ever goes above grade 8. In the demo the app found and removed every identifying detail and made zero network requests.
 
 ## How it is built
 
