@@ -34,7 +34,7 @@ The measurable part: the sample result goes from a raw message nobody outside a 
 
 The whole app is static HTML, CSS and JavaScript on AWS Amplify Hosting. There is no server, no database and no account. The message is parsed in the browser and is gone when the tab closes, which is the only privacy promise I can make honestly.
 
-- **Reuse:** the HL7 parser and the identifier screen come from Wardline, an earlier open project of mine built to keep patient data away from language models. Everything else here is new.
+- **Reuse:** the HL7 parser and the identifier screen come from Wardline, an earlier project of mine built to keep patient data away from language models. Everything else here is new.
 - **Parsing:** a small HL7 v2 parser reads the OBX result lines (test code, value, unit, range, abnormal flag).
 - **Range logic:** the lab's own flag wins; otherwise the value is compared with ranges like `3.5-5.1`, `<5.7` or `>40`.
 - **Glossary:** fourteen common tests keyed by LOINC code with a name fallback (glucose, potassium, sodium, creatinine, A1c, cholesterol, TSH and more).
