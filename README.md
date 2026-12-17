@@ -22,7 +22,7 @@ A lab result often reaches a clinic as a raw HL7 v2 message: codes, numbers, and
 flowchart LR
   A[HL7 v2 ORU message, pasted] --> B[Parser: OBX lines]
   B --> C[Range logic: lab flag, then range]
-  C --> D[Glossary: 15 tests by LOINC]
+  C --> D[Glossary: 14 tests by LOINC]
   D --> E[Result cards]
   A --> F[Identifier screen]
   F --> G[Redacted copy]

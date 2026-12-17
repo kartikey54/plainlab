@@ -10,9 +10,11 @@
 
 Rosa volunteers two evenings a week at a free clinic. She is a composite of the community health workers I have met through years of building healthcare integrations, but her evening is real enough. A man sits down with a printout from the lab. It says "K 5.8 H" and "HbA1c 6.9 % H". He asks her one question: "Is this bad?"
 
-Rosa is not a nurse. She has no time to look up three tests, and she should not paste his record into a chatbot to find out, because the printout carries his name, birth date and record number. So she tells him to wait for the doctor, who he will see in six weeks.
+Rosa is not a nurse. She has no time to look up three tests, and she should not paste his record into a chatbot to find out, because the printout carries his name, birth date and record number. The clinic's records system already holds the lab message behind that printout. So she tells him to wait for the doctor, who he will see in six weeks.
 
-Plainlab is built for that moment.
+Plainlab is built for that moment. Rosa pastes the message in, and in one click she can show him what each test is, which values are outside the lab's range, and which line is worth a call to the clinic this week instead of in six weeks.
+
+![Plainlab result cards](https://raw.githubusercontent.com/kartikey54/plainlab/main/docs/img/cards.png)
 
 ## Overview: what I built, why it matters and what problem it solves
 
@@ -24,18 +26,19 @@ Plainlab turns that message into plain words in one click:
 2. Each test becomes a card: the value, the lab's usual range, a clear "Above range", "In range" or "Below range" label, one line on what the test measures, and one careful line on what a high or low value is often linked to.
 3. Plainlab builds a handout to print or copy, with no name, date or number that identifies anyone, and a copy of the original message with those details replaced.
 
-It never diagnoses. Every note points back to a clinician, and if a test is not in the glossary the card says so instead of guessing.
+It never diagnoses. The handout ends by pointing back to a clinician, and if a test is not in the glossary the card says so instead of guessing.
 
-The measurable part: the sample result goes from a raw message nobody outside a lab can read to a handout at about a grade 5 reading level (Flesch-Kincaid), below the grade 6 to 8 ceiling that health literacy guidance sets for patient material. The app shows that grade every time, and a test fails the build if the handout ever goes above grade 8. In the demo the app found and removed every identifying detail and made zero network requests.
+The measurable part: the sample result goes from a raw message nobody outside a lab can read to a handout at about a grade 5 reading level (Flesch-Kincaid), below the grade 6 to 8 ceiling that health literacy guidance sets for patient material. The app shows that grade every time, and a test fails CI if the handout ever goes above grade 8. In the demo the app found and replaced every patient identifier (name, birth date, record number, address, phone) and, once the page had loaded, made zero network requests.
 
 ## How it is built
 
 The whole app is static HTML, CSS and JavaScript on AWS Amplify Hosting. There is no server, no database and no account. The message is parsed in the browser and is gone when the tab closes, which is the only privacy promise I can make honestly.
 
+- **Reuse:** the HL7 parser and the identifier screen come from Wardline, an earlier open project of mine built to keep patient data away from language models. Everything else here is new.
 - **Parsing:** a small HL7 v2 parser reads the OBX result lines (test code, value, unit, range, abnormal flag).
 - **Range logic:** the lab's own flag wins; otherwise the value is compared with ranges like `3.5-5.1`, `<5.7` or `>40`.
-- **Glossary:** fifteen common tests keyed by LOINC code with a name fallback (glucose, potassium, sodium, creatinine, A1c, cholesterol, TSH and more).
-- **Identifier screen:** names, dates, record numbers, phone numbers and addresses are found and replaced before anything is shown in the handout or the copy.
+- **Glossary:** fourteen common tests keyed by LOINC code with a name fallback (glucose, potassium, sodium, creatinine, A1c, cholesterol, TSH and more).
+- **Identifier screen:** patient names, dates, record numbers, phone numbers and addresses are found and replaced before anything is shown in the handout or the copy.
 - **Reading level:** a Flesch-Kincaid grade is computed on the handout itself.
 - **Tests:** Node's built-in test runner on GitHub Actions, no dependencies. They check the range logic, that the sample becomes the right cards, that neither the handout nor the redacted copy contains any identifier from the original, and that the handout stays at or below grade 8.
 
@@ -47,7 +50,7 @@ I first wrote the identifier screen for engineers, to keep patient data away fro
 
 ## A tip for the builder community
 
-If your app touches sensitive data, design it so the sensitive data never has to travel. A static site that does its work in the browser is easier to explain, easier to trust and, on Amplify Hosting, free to run. Then write the leak test before you write the screen: my test lists the identifiers in the sample and fails if any of them shows up in the output. It caught two mistakes before the first deploy. A useful resource: the free CDC "Clear Communication Index" and plain-language guides are a good checklist for any app that explains something to the public.
+If your app touches sensitive data, design it so the sensitive data never has to travel. A static site that does its work in the browser is easier to explain, easier to trust and, on Amplify Hosting, free to run. Then write the leak test before you write the screen: my test lists the identifiers in the sample and fails if any of them shows up in the output. A useful resource: the free CDC "Clear Communication Index" and plain-language guides are a good checklist for any app that explains something to the public.
 
 ## What I learned and what I would do differently
 
