@@ -4,7 +4,7 @@
 
 - Live app: https://main.d2h7fkda6mdx29.amplifyapp.com
 - Code (MIT): https://github.com/kartikey54/plainlab
-- Demo video: <VIDEO_URL>
+- Demo video: https://youtu.be/AAWSEchrQj0
 
 ## Meet Rosa
 
@@ -66,6 +66,6 @@ US$0.00. Plainlab is static files on Amplify Hosting with no backend, no databas
 
 Social Good (#social-good). Plainlab helps people with low health literacy, and the volunteers who support them, understand their own lab results without giving their data to anyone.
 
-Live app: https://main.d2h7fkda6mdx29.amplifyapp.com | Code: https://github.com/kartikey54/plainlab | Video: <VIDEO_URL>
+Live app: https://main.d2h7fkda6mdx29.amplifyapp.com | Code: https://github.com/kartikey54/plainlab | Video: https://youtu.be/AAWSEchrQj0
 
 General information, not medical advice. All sample data is invented.

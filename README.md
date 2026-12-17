@@ -2,7 +2,7 @@
 
 **Lab results in plain words. Nothing leaves your device.**
 
-Live: https://main.d2h7fkda6mdx29.amplifyapp.com · Demo video: <VIDEO_URL> · Built for the AWS Amplify Your Ideas competition (#social-good)
+Live: https://main.d2h7fkda6mdx29.amplifyapp.com · Demo video: https://youtu.be/AAWSEchrQj0 · Built for the AWS Amplify Your Ideas competition (#social-good)
 
 A lab result often reaches a clinic as a raw HL7 v2 message: codes, numbers, and the patient's name, birth date and record number mixed in. Plainlab turns it into something a patient, a relative or a volunteer can read, without sending the message anywhere.
 
