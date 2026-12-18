@@ -55,7 +55,7 @@ flowchart LR
 ## Verify it in 60 seconds
 
 1. Open the [live app](https://main.d2h7fkda6mdx29.amplifyapp.com) and open DevTools > Network.
-2. Click **Load a made-up example**: 7 cards (3 above range, 2 in range, 2 below range, one test the glossary does not know and says so).
+2. Click **Load a made-up example**: 7 cards: 3 above range (glucose, potassium, A1c), 2 in range (sodium, HDL), 2 below (hemoglobin, vitamin D). Vitamin D is not in the glossary, so its card says to ask a clinician instead of guessing.
 3. Read the handout under the cards and its grade (about grade 5). Search it for "Samplepatient": not there.
 4. The Network tab shows no requests after the page loaded. Response headers show the `Content-Security-Policy`.
 5. Clear the box, type `K 5.8 H`, and click **Read it in plain words**.

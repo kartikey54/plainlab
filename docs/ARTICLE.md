@@ -28,7 +28,7 @@ Plainlab turns that message into plain words in one click:
 
 It never diagnoses. The handout ends by pointing back to a clinician, and if a test is not in the glossary the card says so instead of guessing.
 
-The measurable part: the sample result goes from a raw message nobody outside a lab can read to a handout at about a grade 5 reading level (Flesch-Kincaid), below the grade 6 to 8 ceiling that health literacy guidance sets for patient material. The app shows that grade every time, and a test fails CI if the handout ever goes above grade 8. The invented example has seven tests: three above range, two in range, two below, and one the glossary does not know, which gets an honest "ask your clinician" card instead of a guess. In the demo the app found and replaced every patient identifier (name, birth date, record number, address, phone) and, once the page had loaded, made zero network requests.
+The measurable part: the sample result goes from a raw message nobody outside a lab can read to a handout at about a grade 5 reading level (Flesch-Kincaid), below the grade 6 to 8 ceiling that health literacy guidance sets for patient material. The app shows that grade every time, and a test fails CI if the handout ever goes above grade 8. The invented example has seven tests: three above range (glucose, potassium, A1c), two in range (sodium, HDL) and two below (hemoglobin, vitamin D). Vitamin D is not in the glossary, so its card says "ask your clinician" instead of guessing. In the demo the app found and replaced every patient identifier (name, birth date, record number, address, phone) and, once the page had loaded, made zero network requests.
 
 ## How it is built
 
