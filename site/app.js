@@ -39,6 +39,7 @@ function render() {
     box.append(el);
   }
   lastHandout = handout(r.cards);
+  $("handout").textContent = lastHandout;
   const known = r.cards.filter((c) => c.known).length;
   $("grade").textContent = `Plain-language notes for ${known} of ${r.cards.length} tests. Handout reading level: about grade ${Math.round(readingGrade(lastHandout))} (health literacy guides ask for grade 8 or lower).`;
   $("deid").textContent = a.shielded.text.replace(/\r/g, "\n");

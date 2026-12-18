@@ -21,6 +21,10 @@ export const SAMPLES = Object.freeze([
       "OBX|2|NM|2823-3^Potassium [Moles/volume] in Serum or Plasma^LN||5.8|mmol/L^mmol/L^UCUM|3.5-5.1|H|||F|||20261209074500-0500",
       "NTE|1|L|Specimen slightly hemolyzed. Call Avery Samplepatient at 555-555-0144 if redraw needed.",
       "OBX|3|NM|HBA1C^Hemoglobin A1c^L||6.9|%^%^UCUM|4.0-5.6|H|||F|||20261209074500-0500",
+      "OBX|4|NM|2951-2^Sodium [Moles/volume] in Serum or Plasma^LN||139|mmol/L^mmol/L^UCUM|136-145|N|||F|||20261209074500-0500",
+      "OBX|5|NM|718-7^Hemoglobin [Mass/volume] in Blood^LN||11.2|g/dL^g/dL^UCUM|12.0-15.5|L|||F|||20261209074500-0500",
+      "OBX|6|NM|2085-9^HDL cholesterol [Mass/volume] in Serum or Plasma^LN||52|mg/dL^mg/dL^UCUM|>40||||F|||20261209074500-0500",
+      "OBX|7|NM|1989-3^Vitamin D 25-hydroxy [Mass/volume] in Serum or Plasma^LN||24|ng/mL^ng/mL^UCUM|30-100|L|||F|||20261209074500-0500",
     ].join(CR),
   },
   {

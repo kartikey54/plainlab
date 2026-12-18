@@ -1,0 +1,13 @@
+# Amplify Hosting response headers. The page needs no network access after it loads,
+# so the policy blocks every outgoing request: the privacy promise is enforced by the browser.
+customHeaders:
+  - pattern: '**/*'
+    headers:
+      - key: 'Content-Security-Policy'
+        value: "default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'"
+      - key: 'Referrer-Policy'
+        value: 'no-referrer'
+      - key: 'X-Content-Type-Options'
+        value: 'nosniff'
+      - key: 'Permissions-Policy'
+        value: 'camera=(), microphone=(), geolocation=()'

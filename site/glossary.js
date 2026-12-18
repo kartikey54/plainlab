@@ -22,6 +22,8 @@ export const GLOSSARY = Object.freeze({
 
 const BY_NAME = [
   [/glucose/i, "2345-7"], [/potassium/i, "2823-3"], [/sodium/i, "2951-2"], [/creatinine/i, "38483-4"],
+  [/^k$/i, "2823-3"], [/^na$/i, "2951-2"], [/^(a1c|hba1c)$/i, "17856-6"], [/^(glu|bg)$/i, "2345-7"], [/^(hgb|hb)$/i, "718-7"],
+  [/^(wbc)$/i, "6690-2"], [/^(plt)$/i, "777-3"], [/^(bun)$/i, "3094-0"], [/^(cr|creat)$/i, "38483-4"], [/^(tg|trig)$/i, "2571-8"],
   [/hemoglobin a1c|hba1c/i, "17856-6"], [/hemoglobin/i, "718-7"], [/platelet/i, "777-3"],
   [/leukocytes|white blood/i, "6690-2"], [/ldl/i, "13457-7"], [/hdl/i, "2085-9"],
   [/triglycer/i, "2571-8"], [/cholesterol/i, "2093-3"], [/tsh|thyrotropin/i, "3016-3"],

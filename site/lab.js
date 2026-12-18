@@ -39,7 +39,11 @@ export function labCards(text) {
   const msg = H.parse(String(text || ""));
   const obx = msg.segments.filter((s) => s.id === "OBX");
   if (!obx.length) {
-    return { ok: false, reason: "No lab results (OBX lines) found. Paste an HL7 v2 lab result message.", cards: [] };
+    const rows = printoutRows(text);
+    if (!rows.length) {
+      return { ok: false, reason: "No lab results found. Paste an HL7 v2 lab result message, or lines from a printout such as \"K 5.8 H\" or \"Potassium 5.8 mmol/L 3.5-5.1\".", cards: [] };
+    }
+    return { ok: true, source: "printout", cards: rows.map((r) => card(r.name, r.name, r.value, r.unit, r.range, r.flag)) };
   }
   const cards = obx.map((s) => {
     const code = H.val(msg, s, 3, 1);
@@ -47,14 +51,43 @@ export function labCards(text) {
     const value = H.val(msg, s, 5);
     const unit = H.val(msg, s, 6, 1);
     const range = H.val(msg, s, 7);
-    const status = statusOf(value, range, H.val(msg, s, 8));
-    const g = explain(code, label);
-    const note = !g ? "No plain-language note for this test yet. Ask your clinician what it means."
-      : status === "high" ? g.high : status === "low" ? g.low
-        : status === "normal" ? "Inside the lab's usual range." : "The lab did not give a range to compare with.";
-    return { name: g ? g.name : label, value, unit, range, status, about: g ? g.about : "", note, known: !!g };
+    return card(code, label, value, unit, range, H.val(msg, s, 8));
   });
-  return { ok: true, cards };
+  return { ok: true, source: "hl7", cards };
+}
+
+function card(code, label, value, unit, range, flag) {
+  const status = statusOf(value, range, flag);
+  const g = explain(code, label);
+  const note = !g ? "No plain-language note for this test yet. Ask your clinician what it means."
+    : status === "high" ? g.high : status === "low" ? g.low
+      : status === "normal" ? "Inside the lab's usual range." : "The lab did not give a range to compare with.";
+  return { name: g ? g.name : String(label).replace(/\s*\[.*?\].*$/, "").trim() || label, value, unit, range, status, about: g ? g.about : "", note, known: !!g };
+}
+
+const ROW = /^\s*([A-Za-z][A-Za-z0-9 ,()'\/-]*?)\s*[:=]?\s+(-?\d+(?:\.\d+)?)\s*([A-Za-z%µ/][A-Za-z0-9%µ/.^]*)?\s*(?:\(?\s*((?:-?\d+(?:\.\d+)?\s*-\s*-?\d+(?:\.\d+)?)|(?:[<>]=?\s*-?\d+(?:\.\d+)?))\s*\)?)?\s*\b(HH|LL|H|L|N|High|Low|Normal)?\s*$/i;
+
+/**
+ * Read result lines typed or copied from a printed lab report, such as "K 5.8 H",
+ * "Potassium 5.8 mmol/L 3.5-5.1" or "HbA1c: 6.9 % (4.0-5.6) High".
+ *
+ * :param text: Lines of text.
+ * :return: [{name, value, unit, range, flag}] for every line that looks like a result.
+ */
+export function printoutRows(text) {
+  const out = [];
+  for (const line of String(text || "").split(/\r?\n|\r/)) {
+    const m = ROW.exec(line);
+    if (!m) continue;
+    let unit = m[3] || "";
+    let flag = (m[5] || "").toUpperCase();
+    if (!flag && /^(HH|LL|H|L|N|HIGH|LOW|NORMAL)$/i.test(unit)) { flag = unit.toUpperCase(); unit = ""; }
+    // Keep only lines that are clearly a test: a known test name, or a value with a unit or range.
+    // This keeps lines like "Avery Lee 1986" out of the cards and the handout.
+    if (!explain("", m[1].trim()) && !unit && !m[4]) continue;
+    out.push({ name: m[1].trim(), value: m[2], unit, range: (m[4] || "").replace(/\s+/g, ""), flag: flag === "HIGH" ? "H" : flag === "LOW" ? "L" : flag === "NORMAL" ? "N" : flag });
+  }
+  return out;
 }
 
 /**

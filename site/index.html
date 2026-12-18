@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Plainlab: lab results in plain words</title>
 <meta name="description" content="Paste a lab result message and read it in plain words. Nothing leaves your device.">
 <link rel="stylesheet" href="styles.css">
@@ -17,13 +18,13 @@
 <main class="wrap">
   <section class="intro">
     <h1>A lab result should be readable by the person it belongs to.</h1>
-    <p>Clinics and community health workers often get results as raw HL7 messages. Paste one below. Plainlab shows each test with its range, says in one line what it measures, and makes a handout with no names or numbers that identify anyone.</p>
+    <p>Clinics and community health workers often get results as raw HL7 messages or as a printout. Paste the message, or type the lines from the printout (like "K 5.8 H"). Plainlab shows each test with its range, says in one line what it measures, and makes a handout with no names or numbers that identify anyone.</p>
   </section>
 
   <section class="grid">
     <div class="panel">
-      <label for="msg">HL7 v2 lab result (ORU)</label>
-      <textarea id="msg" rows="14" spellcheck="false" placeholder="MSH|^~\&|..."></textarea>
+      <label for="msg">Lab result: an HL7 v2 message, or lines from a printout</label>
+      <textarea id="msg" rows="14" spellcheck="false" placeholder="MSH|^~\&amp;|...   or a printout line: K 5.8 H"></textarea>
       <div class="row">
         <button id="go" class="primary">Read it in plain words</button>
         <button id="sample">Load a made-up example</button>
@@ -33,7 +34,7 @@
     </div>
     <div class="panel privacy">
       <h2>What stays on your device</h2>
-      <p>This page has no server behind it. Your message is read in your browser and is gone when you close the tab. Open your browser's network tab and check.</p>
+      <p>This page has no server behind it. Your message is read in your browser and is gone when you close the tab. The page's security policy blocks every outgoing request, so it could not send your data even by mistake. Open your browser's network tab and check.</p>
       <p id="phi" class="fine"></p>
     </div>
   </section>
@@ -42,6 +43,8 @@
     <h2>Your results</h2>
     <p id="grade" class="fine"></p>
     <div id="cards" class="cards"></div>
+    <h3>Handout to print or share</h3>
+    <pre id="handout"></pre>
     <div class="row noprint">
       <button id="copy">Copy handout</button>
       <button id="print">Print handout</button>

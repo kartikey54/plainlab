@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { Desk } from "../site/lib/desk.js";
-import { labCards, statusOf, handout, readingGrade } from "../site/lab.js";
+import { labCards, statusOf, handout, readingGrade, printoutRows } from "../site/lab.js";
 
 test("statusOf uses flag, then range", () => {
   assert.equal(statusOf("10", "3.9-5.5", ""), "high");
@@ -18,10 +18,23 @@ test("sample lab message becomes cards", () => {
   d.loadSample("bw-oru-faulty");
   const r = labCards(d.text);
   assert.ok(r.ok);
-  assert.equal(r.cards.length, 3);
+  assert.equal(r.cards.length, 7);
   assert.equal(r.cards[1].name, "Potassium");
   assert.equal(r.cards[1].status, "high");
-  assert.ok(r.cards.every((c) => c.known));
+  assert.deepEqual(r.cards.map((c) => c.status), ["high", "high", "high", "normal", "low", "normal", "low"]);
+  assert.equal(r.cards.filter((c) => c.known).length, 6);
+  assert.match(r.cards[6].note, /No plain-language note/);
+});
+
+test("lines from a printed report become cards too", () => {
+  const r = labCards("Avery Samplepatient 1986\nK 5.8 H\nHbA1c: 6.9 % (4.0-5.6) High\nSodium 139 mmol/L 136-145\nHgb 11.2 g/dL 12.0-15.5");
+  assert.ok(r.ok);
+  assert.equal(r.source, "printout");
+  assert.deepEqual(r.cards.map((c) => [c.name, c.status]), [
+    ["Potassium", "high"], ["Hemoglobin A1c", "high"], ["Sodium", "normal"], ["Hemoglobin", "low"],
+  ]);
+  assert.ok(!handout(r.cards).includes("Samplepatient"));
+  assert.equal(printoutRows("hello there").length, 0);
 });
 
 test("handout and redacted copy carry no identifiers", () => {

@@ -12,7 +12,7 @@ Rosa volunteers two evenings a week at a free clinic. She is a composite of the 
 
 Rosa is not a nurse. She has no time to look up three tests, and she should not paste his record into a chatbot to find out, because the printout carries his name, birth date and record number. The clinic's records system already holds the lab message behind that printout. So she tells him to wait for the doctor, who he will see in six weeks.
 
-Plainlab is built for that moment. Rosa pastes the message in, and in one click she can show him what each test is, which values are outside the lab's range, and which line is worth a call to the clinic this week instead of in six weeks.
+Plainlab is built for that moment. Rosa types the two lines from his printout (or pastes the lab message, if the clinic has it), and in one click she can show him what each test is, which values are outside the lab's range, and which line is worth a call to the clinic this week instead of in six weeks.
 
 ![Plainlab result cards](https://raw.githubusercontent.com/kartikey54/plainlab/main/docs/img/cards.png)
 
@@ -22,20 +22,20 @@ A lab result is the most personal page of a health record, and often the least r
 
 Plainlab turns that message into plain words in one click:
 
-1. Paste a lab message (or load the invented example).
+1. Paste a lab message, type the lines from a printout ("K 5.8 H", "HbA1c 6.9 % H"), or load the invented example.
 2. Each test becomes a card: the value, the lab's usual range, a clear "Above range", "In range" or "Below range" label, one line on what the test measures, and one careful line on what a high or low value is often linked to.
 3. Plainlab builds a handout to print or copy, with no name, date or number that identifies anyone, and a copy of the original message with those details replaced.
 
 It never diagnoses. The handout ends by pointing back to a clinician, and if a test is not in the glossary the card says so instead of guessing.
 
-The measurable part: the sample result goes from a raw message nobody outside a lab can read to a handout at about a grade 5 reading level (Flesch-Kincaid), below the grade 6 to 8 ceiling that health literacy guidance sets for patient material. The app shows that grade every time, and a test fails CI if the handout ever goes above grade 8. In the demo the app found and replaced every patient identifier (name, birth date, record number, address, phone) and, once the page had loaded, made zero network requests.
+The measurable part: the sample result goes from a raw message nobody outside a lab can read to a handout at about a grade 5 reading level (Flesch-Kincaid), below the grade 6 to 8 ceiling that health literacy guidance sets for patient material. The app shows that grade every time, and a test fails CI if the handout ever goes above grade 8. The invented example has seven tests: three above range, two in range, two below, and one the glossary does not know, which gets an honest "ask your clinician" card instead of a guess. In the demo the app found and replaced every patient identifier (name, birth date, record number, address, phone) and, once the page had loaded, made zero network requests.
 
 ## How it is built
 
-The whole app is static HTML, CSS and JavaScript on AWS Amplify Hosting. There is no server, no database and no account. The message is parsed in the browser and is gone when the tab closes, which is the only privacy promise I can make honestly.
+The whole app is static HTML, CSS and JavaScript on AWS Amplify Hosting. There is no server, no database and no account. The message is parsed in the browser and is gone when the tab closes, which is the only privacy promise I can make honestly. Amplify Hosting then makes the browser enforce it: a `customHttp.yml` sets a Content-Security-Policy with `connect-src 'none'` on every page, so the app cannot send a byte anywhere even if a future change tried to. Anyone can check the header in DevTools.
 
 - **Reuse:** the HL7 parser and the identifier screen come from Wardline, an earlier project of mine built to keep patient data away from language models. Everything else here is new.
-- **Parsing:** a small HL7 v2 parser reads the OBX result lines (test code, value, unit, range, abnormal flag).
+- **Parsing:** a small HL7 v2 parser reads the OBX result lines (test code, value, unit, range, abnormal flag). HL7 v2 is still how most labs send results, and its tests carry LOINC codes, so one glossary keyed by LOINC works across labs. When there is no HL7, a line reader takes what is on a printout, including short names like K, Na, Hgb and A1c, and keeps only lines that are clearly a test, so a name typed by mistake never reaches the handout.
 - **Range logic:** the lab's own flag wins; otherwise the value is compared with ranges like `3.5-5.1`, `<5.7` or `>40`.
 - **Glossary:** fourteen common tests keyed by LOINC code with a name fallback (glucose, potassium, sodium, creatinine, A1c, cholesterol, TSH and more).
 - **Identifier screen:** patient names, dates, record numbers, phone numbers and addresses are found and replaced before anything is shown in the handout or the copy.
@@ -50,17 +50,17 @@ I first wrote the identifier screen for engineers, to keep patient data away fro
 
 ## A tip for the builder community
 
-If your app touches sensitive data, design it so the sensitive data never has to travel. A static site that does its work in the browser is easier to explain, easier to trust and, on Amplify Hosting, free to run. Then write the leak test before you write the screen: my test lists the identifiers in the sample and fails if any of them shows up in the output. A useful resource: the free CDC "Clear Communication Index" and plain-language guides are a good checklist for any app that explains something to the public.
+If your app touches sensitive data, design it so the sensitive data never has to travel. A static site that does its work in the browser is easier to explain, easier to trust and, on Amplify Hosting, free to run. On Amplify Hosting, add a `customHttp.yml` with a strict Content-Security-Policy so the browser holds you to that design. Then write the leak test before you write the screen: my test lists the identifiers in the sample and fails if any of them shows up in the output. A useful resource: the free CDC "Clear Communication Index" and plain-language guides are a good checklist for any app that explains something to the public.
 
 ## What I learned and what I would do differently
 
 Plain language is harder to write than code. Each glossary line went through several drafts, and I left some tests out because I could not say anything honest about them in one sentence. Measuring the reading level changes how you write: a number on the screen is harder to argue with than a feeling that a sentence is clear.
 
-What I would do differently: involve a clinician and a community health worker from day one, not after the first version. Next I would add Spanish and other languages reviewed by native speakers and clinicians, a large-print mode, and FHIR input, since more clinics now receive results that way.
+What I would do differently: involve a clinician and a community health worker from day one, not after the first version. Next I would add Spanish and other languages reviewed by native speakers and clinicians, a large-print mode, and FHIR input, since more clinics now receive results that way (the identifier screen already reads FHIR, so it is a short step).
 
 ## The cost of running the application
 
-US$0.00. Plainlab is static files on Amplify Hosting with no backend, no database, no functions and no paid services, so it sits inside the AWS Free Tier (build minutes, storage and data transfer). I set an AWS budget alert at US$2 a month on the account as a guard. Because the work happens in the visitor's browser, cost does not grow with the number of results people read.
+US$0.00 a month, at any traffic. Plainlab is static files on Amplify Hosting with no backend, no database, no functions and no paid services, so it sits inside the AWS Free Tier (build minutes, storage and data transfer). I set an AWS budget alert at US$2 a month on the account as a guard. Because the work happens in the visitor's browser, cost does not grow with the number of results people read.
 
 ## App category
 
