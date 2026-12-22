@@ -40,6 +40,9 @@ export function explain(code, name) {
   if (GLOSSARY[code]) {
     return GLOSSARY[code];
   }
+  if (/non[- ]?hdl|vldl/i.test(name || "")) {
+    return null;
+  }
   const hit = BY_NAME.find(([re]) => re.test(name || ""));
   return hit ? GLOSSARY[hit[1]] : null;
 }

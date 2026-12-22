@@ -10,7 +10,7 @@
 
 Rosa volunteers two evenings a week at a free clinic. She is a composite of the community health workers I have met through years of building healthcare integrations, but her evening is real enough. A man sits down with a printout from the lab. It says "K 5.8 H" and "HbA1c 6.9 % H". He asks her one question: "Is this bad?"
 
-Rosa is not a nurse. She has no time to look up three tests, and she should not paste his record into a chatbot to find out, because the printout carries his name, birth date and record number. The clinic's records system already holds the lab message behind that printout. So she tells him to wait for the doctor, who he will see in six weeks.
+Rosa is not a nurse. She has no time to look up two tests, and she should not paste his record into a chatbot to find out, because the printout carries his name, birth date and record number. The clinic's records system already holds the lab message behind that printout. So she tells him to wait for the doctor, who he will see in six weeks.
 
 Plainlab is built for that moment. Rosa types the two lines from his printout (or pastes the lab message, if the clinic has it), and in one click she can show him what each test is, which values are outside the lab's range, and which line is worth a call to the clinic this week instead of in six weeks.
 
@@ -32,10 +32,10 @@ The measurable part: the sample result goes from a raw message nobody outside a 
 
 ## How it is built
 
-The whole app is static HTML, CSS and JavaScript on AWS Amplify Hosting. There is no server, no database and no account. The message is parsed in the browser and is gone when the tab closes, which is the only privacy promise I can make honestly. Amplify Hosting then makes the browser enforce it: a `customHttp.yml` sets a Content-Security-Policy with `connect-src 'none'` on every page, so the app cannot send a byte anywhere even if a future change tried to. Anyone can check the header in DevTools.
+The whole app is static HTML, CSS and JavaScript on AWS Amplify Hosting. There is no server, no database and no account. The message is parsed in the browser and is gone when the tab closes, which is the only privacy promise I can make honestly. Amplify Hosting then makes the browser enforce it: a `customHttp.yml` sets a Content-Security-Policy with `connect-src 'none'` on every page, so the browser blocks fetch, XHR, WebSocket and beacon requests even if a future change tried to make one. Anyone can check the header in DevTools.
 
 - **Reuse:** the HL7 parser and the identifier screen come from Wardline, an earlier project of mine built to keep patient data away from language models. Everything else here is new.
-- **Parsing:** a small HL7 v2 parser reads the OBX result lines (test code, value, unit, range, abnormal flag). HL7 v2 is still how most labs send results, and its tests carry LOINC codes, so one glossary keyed by LOINC works across labs. When there is no HL7, a line reader takes what is on a printout, including short names like K, Na, Hgb and A1c, and keeps only lines that are clearly a test, so a name typed by mistake never reaches the handout.
+- **Parsing:** a small HL7 v2 parser reads the OBX result lines (test code, value, unit, range, abnormal flag). HL7 v2 is still how most labs send results, and its tests carry LOINC codes, so one glossary keyed by LOINC works across labs. When there is no HL7, a line reader takes what is on a printout, including short names like K, Na, Hgb and A1c, and uses only lines whose test name and unit are on a known list, so a name typed by mistake is left out of the handout.
 - **Range logic:** the lab's own flag wins; otherwise the value is compared with ranges like `3.5-5.1`, `<5.7` or `>40`.
 - **Glossary:** fourteen common tests keyed by LOINC code with a name fallback (glucose, potassium, sodium, creatinine, A1c, cholesterol, TSH and more).
 - **Identifier screen:** patient names, dates, record numbers, phone numbers and addresses are found and replaced before anything is shown in the handout or the copy.
@@ -60,7 +60,7 @@ What I would do differently: involve a clinician and a community health worker f
 
 ## The cost of running the application
 
-US$0.00 a month, at any traffic. Plainlab is static files on Amplify Hosting with no backend, no database, no functions and no paid services, so it sits inside the AWS Free Tier (build minutes, storage and data transfer). I set an AWS budget alert at US$2 a month on the account as a guard. Because the work happens in the visitor's browser, cost does not grow with the number of results people read.
+US$0.00 a month so far. Plainlab is static files on Amplify Hosting with no backend, no database, no functions and no paid services, so it sits inside the AWS Free Tier (build minutes, storage and data transfer). I set an AWS budget alert at US$2 a month on the account as a guard. Because the work happens in the visitor's browser, reading more results adds no compute cost; only page downloads count toward the hosting allowance.
 
 ## App category
 

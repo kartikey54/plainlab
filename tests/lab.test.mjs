@@ -37,6 +37,19 @@ test("lines from a printed report become cards too", () => {
   assert.equal(printoutRows("hello there").length, 0);
 });
 
+test("typed names, ages and look-alike tests never become cards", () => {
+  const r = labCards("Avery Lee 45 M\nAvery Lee 45 years\nRoom 12 mg/dL\nNon-HDL Cholesterol 190 mg/dL <130 H\nVLDL 40 mg/dL\nK 5.8 H");
+  assert.deepEqual(r.cards.map((c) => c.name), ["Potassium"]);
+  assert.equal(r.skipped, 5);
+  assert.ok(!handout(r.cards).includes("Avery"));
+});
+
+test("common printout flag, range and unit formats are read", () => {
+  const rows = printoutRows("K 5.8 (H)\nK 5.8*\nSodium 139 mmol/L 136–145\nWBC 12.1 10^3/uL 4.0-11.0 H");
+  assert.equal(rows.length, 4);
+  assert.equal(rows[2].range, "136-145");
+});
+
 test("handout and redacted copy carry no identifiers", () => {
   const d = new Desk();
   d.loadSample("bw-oru-faulty");

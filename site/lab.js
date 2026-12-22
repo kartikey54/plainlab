@@ -43,7 +43,8 @@ export function labCards(text) {
     if (!rows.length) {
       return { ok: false, reason: "No lab results found. Paste an HL7 v2 lab result message, or lines from a printout such as \"K 5.8 H\" or \"Potassium 5.8 mmol/L 3.5-5.1\".", cards: [] };
     }
-    return { ok: true, source: "printout", cards: rows.map((r) => card(r.name, r.name, r.value, r.unit, r.range, r.flag)) };
+    const skipped = String(text).split(/\r?\n|\r/).filter((l) => l.trim()).length - rows.length;
+    return { ok: true, source: "printout", skipped, cards: rows.map((r) => card(r.code, r.name, r.value, r.unit, r.range, r.flag)) };
   }
   const cards = obx.map((s) => {
     const code = H.val(msg, s, 3, 1);
@@ -65,27 +66,47 @@ function card(code, label, value, unit, range, flag) {
   return { name: g ? g.name : String(label).replace(/\s*\[.*?\].*$/, "").trim() || label, value, unit, range, status, about: g ? g.about : "", note, known: !!g };
 }
 
-const ROW = /^\s*([A-Za-z][A-Za-z0-9 ,()'\/-]*?)\s*[:=]?\s+(-?\d+(?:\.\d+)?)\s*([A-Za-z%µ/][A-Za-z0-9%µ/.^]*)?\s*(?:\(?\s*((?:-?\d+(?:\.\d+)?\s*-\s*-?\d+(?:\.\d+)?)|(?:[<>]=?\s*-?\d+(?:\.\d+)?))\s*\)?)?\s*\b(HH|LL|H|L|N|High|Low|Normal)?\s*$/i;
+// Printout mode accepts only these exact test names and units, so no other typed text (a name,
+// an age, a record number) can reach a card or the handout.
+const NAMES = {
+  "2345-7": ["glucose", "blood glucose", "fasting glucose", "glu", "bg"],
+  "2823-3": ["potassium", "k"],
+  "2951-2": ["sodium", "na"],
+  "38483-4": ["creatinine", "creat", "cr"],
+  "3094-0": ["urea nitrogen", "bun"],
+  "17856-6": ["hemoglobin a1c", "hba1c", "a1c"],
+  "718-7": ["hemoglobin", "haemoglobin", "hgb", "hb"],
+  "6690-2": ["white blood cell count", "white blood cells", "leukocytes", "wbc"],
+  "777-3": ["platelet count", "platelets", "plt"],
+  "2093-3": ["total cholesterol", "cholesterol total", "cholesterol"],
+  "2085-9": ["hdl cholesterol", "hdl"],
+  "13457-7": ["ldl cholesterol", "ldl"],
+  "2571-8": ["triglycerides", "trig", "tg"],
+  "3016-3": ["tsh", "thyrotropin"],
+};
+const CODES = new Map(Object.entries(NAMES).flatMap(([code, names]) => names.map((n) => [n, code])));
+
+const NUM = String.raw`-?\d+(?:\.\d+)?`;
+const UNIT = String.raw`(?:mmol\/mol|mmol\/L|[uµ]mol\/L|mg\/dL|g\/dL|g\/L|mEq\/L|mIU\/L|[uµ]IU\/mL|ng\/mL|(?:x\s?)?10\^[39]\/[uµ]?L|K\/[uµ]L|\/[uµ]L|%)`;
+const ROW = new RegExp(String.raw`^\s*([A-Za-z][A-Za-z0-9 ]*?)\s*[:=]?\s+(${NUM})\s*(${UNIT})?\s*(?:[(\[]?\s*(${NUM}\s*[-–]\s*${NUM}|[<>]=?\s*${NUM})\s*[)\]]?)?\s*(\*|[(\[]?\s*(?:HH|LL|H|L|N|High|Low|Normal)\s*[)\]]?)?\s*$`, "i");
+const FLAGS = { HIGH: "H", LOW: "L", NORMAL: "N" };
 
 /**
  * Read result lines typed or copied from a printed lab report, such as "K 5.8 H",
- * "Potassium 5.8 mmol/L 3.5-5.1" or "HbA1c: 6.9 % (4.0-5.6) High".
+ * "Potassium 5.8 mmol/L 3.5-5.1" or "HbA1c: 6.9 % (4.0-5.6) High". A line is used only when
+ * its test name and unit are on the known lists; every other line is skipped.
  *
  * :param text: Lines of text.
- * :return: [{name, value, unit, range, flag}] for every line that looks like a result.
+ * :return: [{code, name, value, unit, range, flag}].
  */
 export function printoutRows(text) {
   const out = [];
   for (const line of String(text || "").split(/\r?\n|\r/)) {
     const m = ROW.exec(line);
-    if (!m) continue;
-    let unit = m[3] || "";
-    let flag = (m[5] || "").toUpperCase();
-    if (!flag && /^(HH|LL|H|L|N|HIGH|LOW|NORMAL)$/i.test(unit)) { flag = unit.toUpperCase(); unit = ""; }
-    // Keep only lines that are clearly a test: a known test name, or a value with a unit or range.
-    // This keeps lines like "Avery Lee 1986" out of the cards and the handout.
-    if (!explain("", m[1].trim()) && !unit && !m[4]) continue;
-    out.push({ name: m[1].trim(), value: m[2], unit, range: (m[4] || "").replace(/\s+/g, ""), flag: flag === "HIGH" ? "H" : flag === "LOW" ? "L" : flag === "NORMAL" ? "N" : flag });
+    const code = m && CODES.get(m[1].trim().toLowerCase().replace(/\s+/g, " "));
+    if (!code) continue;
+    const flag = (m[5] || "").replace(/[^A-Za-z]/g, "").toUpperCase(); // a bare "*" falls back to the range
+    out.push({ code, name: m[1].trim(), value: m[2], unit: m[3] || "", range: (m[4] || "").replace(/\s+/g, "").replace("–", "-"), flag: FLAGS[flag] || flag });
   }
   return out;
 }

@@ -16,7 +16,7 @@ A lab result often reaches a clinic as a raw HL7 v2 message: codes, numbers, and
 - **Result cards:** value, the lab's usual range, a clear Above / In / Below range label, one line on what the test measures, and one careful line that points back to a clinician.
 - **A handout**, shown on the page and ready to print or copy, with no identifiers, and its reading level shown (Flesch-Kincaid grade; the sample reads at about grade 5).
 - **A redacted copy** of the original message with names, dates, record numbers, phones and addresses replaced.
-- **No server, no account, no tracking.** The message is parsed in the browser. Reading a result makes zero network requests, and the browser enforces it: a Content-Security-Policy set in Amplify Hosting (`customHttp.yml`, plus a meta tag) has `connect-src 'none'`, so the page cannot send data even by mistake.
+- **No server, no account, no tracking.** The message is parsed in the browser. Reading a result makes zero network requests, and the browser enforces it: a Content-Security-Policy set in Amplify Hosting (`customHttp.yml`, plus a meta tag) has `connect-src 'none'`, so the browser blocks the page from sending data with fetch, XHR, WebSocket or beacons.
 
 ![Privacy panel](docs/img/privacy.png)
 - It never diagnoses. Unknown tests say "ask your clinician" instead of guessing.
@@ -79,7 +79,7 @@ The app was set up with the AWS Amplify skill from the AWS Agent Toolkit (`aws a
 
 - 14 common tests in the glossary, English only. Unknown tests get an honest "ask your clinician" card.
 - The plain-language lines have not yet been reviewed by a clinician panel; that is the next step, with Spanish and large print.
-- The identifier screen is tuned for HL7 messages; in printout mode only recognised test lines reach the cards and handout, so names never do.
+- The identifier screen is tuned for HL7 messages; in printout mode only lines with a known test name and unit reach the cards and handout, and everything else is left out.
 
 ## Notes
 
