@@ -4,7 +4,7 @@
 
 [![ci](https://github.com/kartikey54/plainlab/actions/workflows/ci.yml/badge.svg)](https://github.com/kartikey54/plainlab/actions/workflows/ci.yml)
 
-Live: https://main.d2h7fkda6mdx29.amplifyapp.com · Demo video: https://youtu.be/AAWSEchrQj0 · Article: [Builder Center](https://builder.aws.com/project/3NbqQki2jv1HxGlf9W0LVmQKfB0/plainlab-lab-results-in-plain-words-with-nothing-leaving-your-device) · Built for the AWS Amplify Your Ideas competition (#social-good)
+Live: https://main.d2h7fkda6mdx29.amplifyapp.com · Demo video: https://youtu.be/Z-QhtyMQihU · Article: [Builder Center](https://builder.aws.com/project/3NbqQki2jv1HxGlf9W0LVmQKfB0/plainlab-lab-results-in-plain-words-with-nothing-leaving-your-device) · Built for the AWS Amplify Your Ideas competition (#social-good)
 
 A lab result often reaches a clinic as a raw HL7 v2 message: codes, numbers, and the patient's name, birth date and record number mixed in. Plainlab turns it into something a patient, a relative or a volunteer can read, without sending the message anywhere. It also takes the lines people actually hold: type `K 5.8 H` from a printout and you get the same card.
 
