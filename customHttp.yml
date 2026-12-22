@@ -1,5 +1,5 @@
 # Amplify Hosting response headers. The page needs no network access after it loads,
-# so the policy blocks every outgoing request: the privacy promise is enforced by the browser.
+# so connect-src 'none' blocks fetch, XHR, WebSocket and beacons: the browser enforces the privacy promise.
 customHeaders:
   - pattern: '**/*'
     headers:

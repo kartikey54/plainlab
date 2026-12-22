@@ -29,6 +29,8 @@ export function statusOf(value, range, flag) {
   return "unknown";
 }
 
+const RESULT = /^(?:[<>]=?\s*)?-?\d+(?:\.\d+)?$|^(?:positive|negative|detected|not detected|reactive|non-reactive|normal|abnormal)$/i;
+
 /**
  * Build result cards from a lab message.
  *
@@ -46,7 +48,9 @@ export function labCards(text) {
     const skipped = String(text).split(/\r?\n|\r/).filter((l) => l.trim()).length - rows.length;
     return { ok: true, source: "printout", skipped, cards: rows.map((r) => card(r.code, r.name, r.value, r.unit, r.range, r.flag)) };
   }
-  const cards = obx.map((s) => {
+  // A result is a number or a short standard word. Free text (comments, notes) can hold names
+  // and phone numbers, so those lines never become cards.
+  const cards = obx.filter((s) => RESULT.test(H.val(msg, s, 5).trim())).map((s) => {
     const code = H.val(msg, s, 3, 1);
     const label = H.val(msg, s, 3, 2) || code || "Test";
     const value = H.val(msg, s, 5);

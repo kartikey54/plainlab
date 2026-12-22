@@ -50,6 +50,12 @@ test("common printout flag, range and unit formats are read", () => {
   assert.equal(rows[2].range, "136-145");
 });
 
+test("free-text results such as comments never reach the handout", () => {
+  const r = labCards("MSH|^~\\&|A|B|C|D|20260101||ORU^R01|1|P|2.5.1\rOBX|1|TX|NOTE^Comment||Called Jane Doe at 555-555-0144||||||F\rOBX|2|NM|2823-3^Potassium^LN||5.8|mmol/L|3.5-5.1|H|||F");
+  assert.deepEqual(r.cards.map((c) => c.name), ["Potassium"]);
+  assert.ok(!handout(r.cards).includes("Jane"));
+});
+
 test("handout and redacted copy carry no identifiers", () => {
   const d = new Desk();
   d.loadSample("bw-oru-faulty");
