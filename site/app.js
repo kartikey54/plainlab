@@ -62,7 +62,7 @@ function render() {
 
 $("go").onclick = render;
 $("clear").onclick = () => { $("msg").value = ""; $("results").hidden = true; $("status").textContent = ""; $("phi").textContent = ""; $("scan").hidden = true; scanText = null; };
-$("sample").onclick = () => { desk.loadSample("bw-oru-faulty"); $("msg").value = desk.text.replace(/\r/g, "\n"); render(); };
+$("sample").onclick = () => { $("scan").hidden = true; scanText = null; desk.loadSample("bw-oru-faulty"); $("msg").value = desk.text.replace(/\r/g, "\n"); render(); };
 $("copy").onclick = async () => { await navigator.clipboard.writeText(lastHandout); $("status").textContent = "Handout copied."; };
 $("print").onclick = () => window.print();
 
