@@ -80,7 +80,7 @@ async function scan(source) {
     const rev = reviewScan(res.lines);
     $("msg").value = scanText = rev.text;
     scanChecks = new Map(rev.checks.filter((c) => c.row != null).map((c) => [c.row, c.why]));
-    $("scanstatus").textContent = `Read on this device in ${(res.ms / 1000).toFixed(1)} s, no network used. Found ${rev.rows} result line${rev.rows === 1 ? "" : "s"}. The text is in the box above: compare it with the paper and fix any mistake, then press "Read it in plain words" again.`;
+    $("scanstatus").textContent = `Read on this device in ${(res.ms / 1000).toFixed(1)} s. Nothing was sent anywhere. Found ${rev.rows} result line${rev.rows === 1 ? "" : "s"}. The text is in the box above: compare it with the paper and fix any mistake, then press "Read it in plain words" again.`;
     for (const c of rev.checks) {
       const li = document.createElement("li");
       li.innerHTML = "<code></code><span></span>";
