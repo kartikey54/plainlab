@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Plainlab: lab results in plain words</title>
-<meta name="description" content="Paste a lab result message and read it in plain words. Nothing leaves your device.">
+<meta name="description" content="Paste a lab result message or photograph a printout and read it in plain words. Nothing leaves your device.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -18,7 +18,7 @@
 <main class="wrap">
   <section class="intro">
     <h1>A lab result should be readable by the person it belongs to.</h1>
-    <p>Clinics and community health workers often get results as raw HL7 messages or as a printout. Paste the message, or type the lines from the printout (like "K 5.8 H"). Plainlab shows each test with its range, says in one line what it measures, and makes a handout with no names or numbers that identify anyone.</p>
+    <p>Clinics and community health workers often get results as raw HL7 messages or as a printout. Paste the message, type the lines from the printout (like "K 5.8 H"), or take a photo of the printout: a text-reading model runs inside this page to read it. Plainlab shows each test with its range, says in one line what it measures, and makes a handout with no names or numbers that identify anyone.</p>
   </section>
 
   <section class="grid">
@@ -30,11 +30,24 @@
         <button id="sample">Load a made-up example</button>
         <button id="clear">Clear</button>
       </div>
+      <div class="row">
+        <button id="photo">Read a photo of a printout</button>
+        <input type="file" id="photofile" accept="image/*" hidden>
+        <button id="samplephoto">Try a made-up printout photo</button>
+      </div>
+      <div id="scan" class="scan" hidden>
+        <canvas id="thumb" aria-hidden="true"></canvas>
+        <div>
+          <p id="scanstatus" class="fine" role="status"></p>
+          <p id="checkhead" class="fine"></p>
+          <ul id="checks"></ul>
+        </div>
+      </div>
       <p class="fine" id="status" role="status"></p>
     </div>
     <div class="panel privacy">
       <h2>What stays on your device</h2>
-      <p>This page has no server behind it. Your message is read in your browser and is gone when you close the tab. The page's security policy blocks it from sending data with fetch, XHR, WebSocket or beacons. Open your browser's network tab and check.</p>
+      <p>This page has no server behind it. Your message, or your photo, is read in your browser and is gone when you close the tab. The photo reader is a small neural network (Tesseract, about 3 MB) that ships with the page and runs on your device. The page's security policy blocks it from sending data with fetch, XHR, WebSocket or beacons. Open your browser's network tab and check.</p>
       <p id="phi" class="fine"></p>
     </div>
   </section>

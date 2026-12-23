@@ -153,3 +153,62 @@ function syllablesOf(word) {
   const groups = w.replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "").replace(/^y/, "").match(/[aeiouy]{1,2}/g);
   return Math.max(1, groups ? groups.length : 1);
 }
+
+const FLAG_WORD = String.raw`(?:HH|LL|H|L|High|Low)`;
+
+/**
+ * Tidy one line of text read from a printout photo so the printout reader can use it:
+ * table gaps become single spaces, dashes become "-", common misreads of a flag
+ * ("IL", "|H", "L.") become the flag, and a flag printed right after the value moves to the end.
+ *
+ * :param line: One line of recognised text.
+ * :return: The tidied line.
+ */
+export function tidyScanLine(line) {
+  let s = String(line || "").replace(/[–—−]/g, "-").replace(/\s+/g, " ").trim();
+  s = s.replace(/\s[|I1l!]?(H|L)[.,]?$/, " $1");
+  const m = new RegExp(String.raw`^(.+?\s${NUM})\s(${FLAG_WORD})\s(.+)$`, "i").exec(s);
+  if (m && !new RegExp(String.raw`\s${FLAG_WORD}$`, "i").test(s)) s = `${m[1]} ${m[3]} ${m[2]}`;
+  return s;
+}
+
+const decimals = (n) => (String(n).split(".")[1] || "").length;
+
+/**
+ * Review the lines read from a printout photo. Text recognition can drop a decimal point
+ * ("5.6" read as "56"), so every number is checked before anyone relies on it: lines the
+ * model was unsure about, ranges whose two ends disagree, values far outside their range,
+ * and lines that start with a known test name but could not be read are all marked.
+ *
+ * :param lines: [{text, numberConfidence}] from the on-device reader.
+ * :return: {text, rows, checks: [{line, row, why}]}; row is the card's index, null if no card.
+ */
+export function reviewScan(lines) {
+  const kept = [];
+  const checks = [];
+  let rows = 0;
+  for (const l of lines || []) {
+    const text = tidyScanLine(l.text);
+    if (!text) continue;
+    kept.push(text);
+    const [row] = printoutRows(text);
+    if (!row) {
+      const first = text.toLowerCase().split(/\s+/).slice(0, 3);
+      const named = [3, 2, 1].some((k) => CODES.has(first.slice(0, k).join(" ")));
+      if (named && /\d/.test(text)) checks.push({ line: text, row: null, why: "could not be read as a result; fix it in the box" });
+      continue;
+    }
+    const why = [];
+    if (l.numberConfidence != null && l.numberConfidence < 80) why.push("the reader was unsure of a number");
+    const r = /^(-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)$/.exec(row.range);
+    if (r) {
+      const [lo, hi] = [Number(r[1]), Number(r[2])];
+      if (lo >= hi) why.push("the range runs the wrong way");
+      else if (decimals(r[1]) !== decimals(r[2])) why.push("the two ends of the range have different decimals, a point may be missing");
+      else if (Number(row.value) > hi * 5 || Number(row.value) < lo / 5) why.push("the value is far outside its range, a point may be missing");
+    }
+    if (why.length) checks.push({ line: text, row: rows, why: why.join("; ") });
+    rows++;
+  }
+  return { text: kept.join("\n"), rows, checks };
+}
